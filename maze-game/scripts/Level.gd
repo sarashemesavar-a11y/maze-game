@@ -4,52 +4,78 @@ extends Node2D
 @onready var decorations_node: Node2D = $Decorations
 @onready var tile_map_layer: TileMapLayer = $TileMapLayer
 @onready var player: CharacterBody2D = $Player
+@onready var randomize_button: BaseButton = $Randomize
 
 # Maze grid dimensions with odd numbers to ensure walls surround outer edges
 const ROWS: int = 25
 const COLS: int = 25
 
-# TileSet atlas coordinates for wall and path tiles
-const WALL: Vector2i = Vector2i(0,0)
-const PATH: Vector2i = Vector2i(1,0)
+# TileSet source IDs and atlas coordinates
+const WALL_SOURCE_ID: int = 1
+const PATH_SOURCE_ID: int = 2
+const EXIT_SOURCE_ID: int = 3
+const TILE_ATLAS_COORDS: Vector2i = Vector2i(0, 0)
 
-# Temporary pixel size for a single file
-const TILE_SIZE: int = 64
+#  Pixel size for a single tile
+const TILE_SIZE: int = 32
 
 # 2D array representing maze layout (1: wall, 0: path)
 var maze: Array = []
 var rng := RandomNumberGenerator.new()
+var exit_cell: Vector2i = Vector2i(COLS - 2, ROWS -2)
+var overview_camera: Camera2D
 
 
 func _ready() -> void:
 	# Initialize random seed so each run generates a unique maze
 	rng.randomize()
 	
-	# Listen for accessibility changes made during the game or from the menu
-	_connect_accesibility_signals()
+	# Set up overview camera
+	_setup_overview_camera()
 	
-	# Build and draw the maze, then position the player
-	reset_maze()
-	generate_maze()
-	render_maze()
-	_place_player_at_start()
+	# Listen for accessibility changes and UI actions
+	_connect_signals()
 	
-	# Apply the accesibility setting already toggled in the main menu
-	_apply_initial_accesibility()
+	# Build and draw the initial maze, then position the player
+	build_new_maze()
 	
-func _connect_accesibility_signals() -> void:
+	# Apply the accessibility setting already toggled in the main menu
+	_apply_initial_accessibility()
+
+func _setup_overview_camera() -> void:
+	# Center camera over the full 25x25 maze and zoom out to fit
+	if not has_node("OverviewCamera"):
+		overview_camera = Camera2D.new()
+		overview_camera.name = "OverviewCamera"
+		add_child(overview_camera)
+	else: 
+		overview_camera = $OverviewCamera
+		
+	var maze_center := Vector2i(COLS * TILE_SIZE * 0.5, ROWS * TILE_SIZE * 0.5)
+	overview_camera.position = maze_center
+	overview_camera.zoom = Vector2(0.75, 0.75)
+	overview_camera.enabled = true
+
+func _connect_signals() -> void:
 	# Connect signals safely (avoid duplicate connections)
 	if not AccessibilitySettings.declutter_toggled.is_connected(_on_declutter_toggled):
 		AccessibilitySettings.declutter_toggled.connect(_on_declutter_toggled)
 	if not AccessibilitySettings.high_contrast_toggled.is_connected(_on_high_contrast_toggled):
-		AccessibilitySettings.high_contrast_toggned_connect(_on_high_contrast_toggled)
-	
-func _apply_initial_accesibility() -> void: 
+		AccessibilitySettings.high_contrast_toggled.connect(_on_high_contrast_toggled)
+	if randomize_button and not randomize_button.pressed.is_connected(render_maze):
+		randomize_button.pressed.connect(build_new_maze)
+
+func build_new_maze() -> void: 
+	reset_maze()
+	generate_maze()
+	_set_exit_near_bottom_right()
+	render_maze()
+	_place_player_at_start()
+			
+		
+func _apply_initial_accessibility() -> void: 
 	_on_declutter_toggled(AccessibilitySettings.declutter_mode)
 	_on_high_contrast_toggled(AccessibilitySettings.high_contrast)
-	
-		
-				
 	
 func reset_maze() -> void:
 	# Fill the entire grid with walls before carving paths
@@ -76,7 +102,6 @@ func generate_maze() -> void:
 		Vector2i(2, 0), # Right 
 		Vector2i(0, 2), # Down 
 		Vector2i(-2, 0) # Left 
-		
 	]
 	
 	while not stack.is_empty(): 
@@ -103,18 +128,31 @@ func generate_maze() -> void:
 		else: 
 			stack.pop_back() # Dead end -> backtrack to previous cell
 
+func _set_exit_near_bottom_right() -> void: 
+	var target := Vector2i(COLS - 2, ROWS -2)
+	maze[target.y][target.x] = 0 
+	
+	# Ensure the exit is not boxed in
+	if maze[target.y][target.x - 1] == 1 and maze[target.y - 1][target.x] == 1:
+		maze[target.y][target.x - 1] = 0 
+	exit_cell = target	
+
 func render_maze() -> void: 
 	# Clear existing tiles and populate TileMapLayer based on the maze array
 	tile_map_layer.clear()
 	for r in range(ROWS):
 		for c in range(COLS):
-			var atlas_coords := WALL if maze[r][c] == 1 else PATH 
-			tile_map_layer.set_cell(Vector2i(c, r), 0, atlas_coords)
+			var source_id: int = WALL_SOURCE_ID if maze[r][c] == 1 else PATH_SOURCE_ID
+			tile_map_layer.set_cell(Vector2i(c, r), source_id, TILE_ATLAS_COORDS)
+		
+		# Draw the exit tile at the bottom-right 
+		tile_map_layer.set_cell(exit_cell, EXIT_SOURCE_ID, TILE_ATLAS_COORDS)	
 
 func _place_player_at_start() -> void: 
 	# Center the player inside the starting corridor cell (1, 1)
 	if player: 
 		player.position = Vector2(1.5 * TILE_SIZE, 1.5 * TILE_SIZE)
+		player.z_index = 2
 
 func _on_declutter_toggled(enabled: bool) -> void: 
 	# Hide non-essential visual props to reduce cogntive load/visual noise
@@ -125,14 +163,5 @@ func _on_high_contrast_toggled(enabled: bool) -> void:
 	# Increase contrast on the maze tiles to improve visibility
 	if tile_map_layer: 
 		tile_map_layer.modulate = Color(1.35, 1.35, 1.35, 1.0) if enabled else Color(1.0, 1.0, 1.0, 1.0)
-		
-			
-				
-				
-									
-				
-		
-		
-	
-	
+
 	

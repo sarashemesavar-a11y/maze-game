@@ -16,5 +16,6 @@ scale = Vector2(5.6015625, 2.875)
 texture = ExtResource("1_p0vlq")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=230061297]
+position = Vector2(7, -27)
 shape = SubResource("RectangleShape2D_nsa1y")
 debug_color = Color(0, 0.6, 0.69803923, 0.54901963)
