@@ -3,19 +3,17 @@
 [ext_resource type="Texture2D" uid="uid://by3wlqmf5hsil" path="res://icon.svg" id="1_p0vlq"]
 [ext_resource type="Script" uid="uid://b6g4gcji7uc5t" path="res://scripts/Player.gd" id="1_v6fml"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_nsa1y"]
-custom_solver_bias = 0.046
-size = Vector2(334, 256)
+[sub_resource type="CircleShape2D" id="CircleShape2D_nsa1y"]
+radius = 9.0
 
 [node name="Player" type="CharacterBody2D" unique_id=2092199155]
+motion_mode = 1
 script = ExtResource("1_v6fml")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=249667916]
-position = Vector2(28.999996, -11)
-scale = Vector2(5.6015625, 2.875)
+scale = Vector2(0.15, 0.15)
 texture = ExtResource("1_p0vlq")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=230061297]
-position = Vector2(7, -27)
-shape = SubResource("RectangleShape2D_nsa1y")
-debug_color = Color(0, 0.6, 0.69803923, 0.54901963)
+shape = SubResource("CircleShape2D_nsa1y")
+debug_color = Color(0.32713133, 0.52944535, 0.8714124, 0.54901963)

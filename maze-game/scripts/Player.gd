@@ -9,16 +9,20 @@ func _physics_process(_delta: float) -> void:
 		_handle_one_button_movement()
 	else:
 		_handle_standard_movement()
+	
+	move_and_slide()	
+	
+	# Halt when colliding with a wall 
+	if get_slide_collision_count() > 0:
+		velocity = Vector2.ZERO
 
 
 func _handle_standard_movement() -> void:
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	velocity = input_vector * move_speed
-	move_and_slide()
 	
 func _handle_one_button_movement() -> void:
-	# Rotate 90 degrees clockwise on space key / ui accept press
+	# Rotate 90 degrees clockwise on space key / Enter
 	if Input.is_action_just_pressed("ui_accept"):
-		move_direction = move_direction.rotated(PI / 2).snapped(Vector2.ONE)
+		move_direction = move_direction.rotated(PI / 2).round()
 	velocity = move_direction * move_speed
-	move_and_slide()

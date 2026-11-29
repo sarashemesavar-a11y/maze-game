@@ -10,6 +10,7 @@
 texture = ExtResource("4_qifjx")
 texture_region_size = Vector2i(32, 32)
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -14.545494, 16, -14.545494, 16, 14.545494, 16, 16, -16, 16, -16, 13.494015)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_faw0r"]
 texture = ExtResource("5_dke22")
@@ -23,6 +24,7 @@ texture_region_size = Vector2i(32, 32)
 
 [sub_resource type="TileSet" id="TileSet_ggulb"]
 tile_size = Vector2i(32, 32)
+physics_layer_0/collision_layer = 1
 sources/1 = SubResource("TileSetAtlasSource_4qegb")
 sources/2 = SubResource("TileSetAtlasSource_faw0r")
 sources/3 = SubResource("TileSetAtlasSource_dke22")
@@ -31,7 +33,7 @@ sources/3 = SubResource("TileSetAtlasSource_dke22")
 script = ExtResource("1_k5jlv")
 
 [node name="Player" parent="." unique_id=2092199155 instance=ExtResource("1_uhqny")]
-position = Vector2(-364, -1889)
+scale = Vector2(1.5, 1.5)
 up_direction = Vector2(0.99998754, -0.004999938)
 
 [node name="Decorations" type="Node2D" parent="." unique_id=2093848196]
