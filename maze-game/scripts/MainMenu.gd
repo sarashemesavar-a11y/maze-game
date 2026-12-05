@@ -50,16 +50,7 @@ func _ready() -> void:
 		_finish_intro_immediately()
 	else:
 		_play_title_intro()	
-
-func _unhandled_input(event: InputEvent) -> void: 
-	# Allow player to skid the title splash with any button or click
-	if not _intro_finished and (event.is_pressed() and not event.is_echo()):
-		if _intro_tween and _intro_tween.is_valid():
-			_intro_tween.kill()
-		if _glide_tween and _glide_tween.is_valid():
-			_glide_tween.kill()	
-		_transition_to_menu()
-		
+	
 func _play_title_intro() -> void: 
 	center_container.visible = false 
 	intro_overlay.visible = true 
