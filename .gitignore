@@ -7,3 +7,7 @@ export_presets.cfg
 # OS-specific ignores
 .DS_Store
 Thumbs.db
+
+# Godot temporary & cache files
+*.tmp
+.godot/

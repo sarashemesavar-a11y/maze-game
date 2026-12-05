@@ -1,50 +1,173 @@
 [gd_scene format=3 uid="uid://csirfa5ua5vdi"]
 
 [ext_resource type="Script" uid="uid://br7xoo01x3a0i" path="res://scripts/MainMenu.gd" id="1_yqorp"]
+[ext_resource type="FontFile" uid="uid://xcq37uaj70eq" path="res://assets/fonts/Megrim-Regular.ttf" id="2_0ykhv"]
+[ext_resource type="Shader" uid="uid://lr6si3yhrbas" path="res://scenes/MainMenu.gdshader" id="2_l72w3"]
+[ext_resource type="FontFile" uid="uid://rk6d2lf2jxl7" path="res://assets/fonts/TurretRoad-Medium.ttf" id="3_2wh52"]
+[ext_resource type="FontFile" uid="uid://bnhit24u8hb67" path="res://assets/fonts/NovaSquare-Regular.ttf" id="3_ow34m"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ow34m"]
+shader = ExtResource("2_l72w3")
+shader_parameter/bg_tint = Color(0.81180936, 0.90585136, 0.9999997, 1)
+shader_parameter/line_color = Color(0.009730149, 0.22977093, 0.29372865, 0.16078432)
+shader_parameter/pulse_color = Color(3.128499e-07, 0.26699388, 0.31955087, 0.2509804)
+shader_parameter/cell_size = 35.0
+shader_parameter/line_thickness = 2.0
+shader_parameter/scroll_speed = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yqorp"]
+content_margin_left = 28.0
+content_margin_top = 28.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
+bg_color = Color(0.05511129, 0.26230696, 0.27886572, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.29803923, 0.7882353, 0.9411765, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="MainMenu" type="Control" unique_id=1970203396]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 321.0
-offset_top = 583.0
-offset_right = 321.0
-offset_bottom = 583.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_yqorp")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1349444348]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="BackDrop" type="ColorRect" parent="." unique_id=1754944077]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.17859131, 0.57815343, 0.775492, 1)
 
-[node name="HighContrastCheck" type="CheckButton" parent="VBoxContainer" unique_id=293766924]
-layout_mode = 2
-text = "High Contrast Mode"
+[node name="AnimatedBG" type="ColorRect" parent="." unique_id=341768212]
+modulate = Color(0.96249133, 0.99159926, 0.99427944, 1)
+material = SubResource("ShaderMaterial_ow34m")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="DeclutterCheck" type="CheckButton" parent="VBoxContainer" unique_id=87656093]
-layout_mode = 2
-text = "Simplify Environment"
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=726133685]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="OneButtonCheck" type="CheckButton" parent="VBoxContainer" unique_id=1340483179]
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1005791013]
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
-text = "One-Button Controls Mode"
+theme_override_styles/panel = SubResource("StyleBoxFlat_yqorp")
 
-[node name="SpeedSlider" type="HSlider" parent="VBoxContainer" unique_id=639089]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer" unique_id=514275479]
 layout_mode = 2
-min_value = 0.2
-max_value = 1.0
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1458215262]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9340804, 0.9340805, 0.93408036, 1)
+theme_override_fonts/font = ExtResource("2_0ykhv")
+theme_override_font_sizes/font_size = 55
+text = "Maze Runner
+"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=2078808519]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_ow34m")
+theme_override_font_sizes/font_size = 16
+text = "Built to play your way."
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=667808517]
+layout_mode = 2
+
+[node name="AccessibilityLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=107979036]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_2wh52")
+text = "Set Accessibility Settings"
+horizontal_alignment = 1
+
+[node name="HighContrastCheck" type="CheckButton" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1732131588]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_2wh52")
+text = "High Contrast"
+
+[node name="DeclutterCheck" type="CheckButton" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=268567207]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_2wh52")
+text = "Declutter Mode"
+
+[node name="OneButtonCheck" type="CheckButton" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=8047141]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_2wh52")
+text = "One-Button Controls"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=839286376]
+layout_mode = 2
+
+[node name="SpeedLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=1574752782]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_fonts/font = ExtResource("3_2wh52")
+text = "Movement Speed"
+
+[node name="SpeedValueLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=380244426]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_2wh52")
+text = "1.0x"
+horizontal_alignment = 2
+
+[node name="SpeedSlider" type="HSlider" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1286924361]
+layout_mode = 2
+min_value = 0.5
+max_value = 2.0
 step = 0.1
 value = 1.0
 
-[node name="StartButton" type="Button" parent="VBoxContainer" unique_id=840647303]
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1245947830]
 layout_mode = 2
+
+[node name="StartButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=493569957]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_ow34m")
+theme_override_font_sizes/font_size = 18
 text = "Start Game"
 
-[connection signal="toggled" from="VBoxContainer/HighContrastCheck" to="." method="_on_high_contrast_check_toggled"]
-[connection signal="toggled" from="VBoxContainer/DeclutterCheck" to="." method="_on_declutter_check_toggled"]
-[connection signal="toggled" from="VBoxContainer/OneButtonCheck" to="." method="_on_one_button_check_toggled"]
-[connection signal="value_changed" from="VBoxContainer/SpeedSlider" to="." method="_on_speed_slider_value_changed"]
-[connection signal="pressed" from="VBoxContainer/StartButton" to="." method="_on_start_button_pressed"]
+[node name="ExitButton" type="Button" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1236535403]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_ow34m")
+text = "Exit Game"
+
+[node name="IntroOverlay" type="CenterContainer" parent="." unique_id=1316685174]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="IntroTitleLabel" type="Label" parent="IntroOverlay" unique_id=1147162391]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8784314, 0.9843137, 0.9882353, 1)
+theme_override_fonts/font = ExtResource("2_0ykhv")
+theme_override_font_sizes/font_size = 77
+text = "MAZE RUNNER"
+horizontal_alignment = 1
+vertical_alignment = 1
