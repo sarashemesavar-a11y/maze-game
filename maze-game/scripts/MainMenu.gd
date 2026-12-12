@@ -79,14 +79,14 @@ func _play_title_intro() -> void:
 	
 	# 1. Display title "MAZE RUNNER" cleanly 
 	t.tween_property(intro_overlay, "modulate:a", 1.0, 0.45)
-	t.parallel().tween_property(intro_title_label, "scale", Vector2.ONE, 0.65)
+	t.parallel().tween_property(intro_title_label, "scale", Vector2.ONE, 0.80)
 	
 	# 2. Hold so the title lands
-	t.tween_interval(0.75)
+	t.tween_interval(0.65)
 	
 	# 3. Glide "MAZE RUNNER" up while fading the overlay backdrop, then reveal the menu
 	t.tween_callback(_start_title_glide_up)
-	t.tween_interval(0.45)
+	t.tween_interval(0.65)
 	t.tween_callback(_transition_to_menu)
 	
 func _start_title_glide_up() -> void:

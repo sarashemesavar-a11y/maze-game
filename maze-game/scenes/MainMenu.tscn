@@ -8,11 +8,11 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ow34m"]
 shader = ExtResource("2_l72w3")
-shader_parameter/bg_tint = Color(0.81180936, 0.90585136, 0.9999997, 1)
+shader_parameter/bg_tint = Color(9.024516e-08, 0.1555405, 0.1594384, 1)
 shader_parameter/line_color = Color(0.009730149, 0.22977093, 0.29372865, 0.16078432)
 shader_parameter/pulse_color = Color(3.128499e-07, 0.26699388, 0.31955087, 0.2509804)
 shader_parameter/cell_size = 35.0
-shader_parameter/line_thickness = 2.0
+shader_parameter/line_thickness = 5.0
 shader_parameter/scroll_speed = 20.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yqorp"]
@@ -50,7 +50,7 @@ grow_vertical = 2
 color = Color(0.17859131, 0.57815343, 0.775492, 1)
 
 [node name="AnimatedBG" type="ColorRect" parent="." unique_id=341768212]
-modulate = Color(0.96249133, 0.99159926, 0.99427944, 1)
+modulate = Color(0.98565906, 0.98406273, 0.98612505, 1)
 material = SubResource("ShaderMaterial_ow34m")
 layout_mode = 1
 anchors_preset = 15
@@ -78,7 +78,7 @@ theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=1458215262]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9340804, 0.9340805, 0.93408036, 1)
+theme_override_colors/font_color = Color(0.93333334, 0.93333334, 0.93333334, 1)
 theme_override_fonts/font = ExtResource("2_0ykhv")
 theme_override_font_sizes/font_size = 55
 text = "Maze Runner
@@ -166,9 +166,9 @@ mouse_filter = 2
 
 [node name="IntroTitleLabel" type="Label" parent="IntroOverlay" unique_id=1147162391]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8784314, 0.9843137, 0.9882353, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_0ykhv")
-theme_override_font_sizes/font_size = 77
+theme_override_font_sizes/font_size = 80
 text = "MAZE RUNNER"
 horizontal_alignment = 1
 vertical_alignment = 1
