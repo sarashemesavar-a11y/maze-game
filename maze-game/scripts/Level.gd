@@ -178,6 +178,8 @@ func _place_player_at_start() -> void:
 	if player: 
 		player.position = Vector2(1.5 * TILE_SIZE, 1.5 * TILE_SIZE)
 		player.z_index = 2
+		if player.has_method("reset_movement_state"):
+			player.reset_movement_state()
 		
 # Pause player movement and display the completion overlay when reaching the exit
 func _on_maze_completed() -> void:
@@ -192,7 +194,7 @@ func _on_maze_completed() -> void:
 	
 	var tween := create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(backdrop, "modualte:a", 1.0, 0.2)
+	tween.tween_property(backdrop, "modulate:a", 1.0, 0.2)
 	tween.tween_property(center_container, "modulate:a", 1.0, 0.2)
 	new_maze_button.grab_focus()
 

@@ -4,7 +4,7 @@ extends Node
 signal high_contrast_toggled(enabled: bool)
 signal declutter_toggled(enabled: bool)
 signal game_speed_changed(speed: float)
-signal one_button_mode_toggled(enabled: bool)
+signal auto_walk_toggled(enabled: bool)
 
 # Settings variables 
 var high_contrast: bool = false:
@@ -22,10 +22,12 @@ var game_speed: float = 1.0:
 		game_speed = value
 		Engine.time_scale = game_speed
 		game_speed_changed.emit(game_speed)
-var one_button_mode: bool = false:
+var auto_walk: bool = false:
 	set(value):
-		one_button_mode = value
-		one_button_mode_toggled.emit(one_button_mode)
+		if auto_walk == value:
+			return 
+		auto_walk = value
+		auto_walk_toggled.emit(auto_walk)	
 				
 		
 		

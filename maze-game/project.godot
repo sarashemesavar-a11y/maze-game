@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="maze-game"
-run/main_scene="uid://c7s11eprfwcee"
+run/main_scene="uid://csirfa5ua5vdi"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="uid://by3wlqmf5hsil"
 

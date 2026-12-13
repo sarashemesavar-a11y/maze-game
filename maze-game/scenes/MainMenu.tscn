@@ -111,10 +111,10 @@ layout_mode = 2
 theme_override_fonts/font = ExtResource("3_2wh52")
 text = "Declutter Mode"
 
-[node name="OneButtonCheck" type="CheckButton" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=8047141]
+[node name="AutoWalkCheck" type="CheckButton" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=8047141]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_2wh52")
-text = "One-Button Controls"
+text = "Auto-Walk"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBoxContainer" unique_id=839286376]
 layout_mode = 2

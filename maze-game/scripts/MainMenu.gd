@@ -2,7 +2,7 @@ extends Control
 
 @onready var high_contrast_check: CheckButton = $CenterContainer/PanelContainer/VBoxContainer/HighContrastCheck
 @onready var declutter_check: CheckButton = $CenterContainer/PanelContainer/VBoxContainer/DeclutterCheck
-@onready var one_button_check: CheckButton = $CenterContainer/PanelContainer/VBoxContainer/OneButtonCheck
+@onready var auto_walk_check: CheckButton = $CenterContainer/PanelContainer/VBoxContainer/AutoWalkCheck
 @onready var speed_slider: HSlider = $CenterContainer/PanelContainer/VBoxContainer/SpeedSlider
 @onready var speed_value_label: Label = $CenterContainer/PanelContainer/VBoxContainer/HBoxContainer/SpeedValueLabel
 @onready var start_button: Button = $CenterContainer/PanelContainer/VBoxContainer/StartButton
@@ -25,7 +25,7 @@ func _ready() -> void:
 	# Initialize UI toggles with Accessibility settings
 	high_contrast_check.button_pressed = AccessibilitySettings.high_contrast
 	declutter_check.button_pressed = AccessibilitySettings.declutter_mode
-	one_button_check.button_pressed = AccessibilitySettings.one_button_mode
+	auto_walk_check.button_pressed = AccessibilitySettings.auto_walk
 	speed_slider.value = AccessibilitySettings.game_speed
 	_update_speed_label(AccessibilitySettings.game_speed)
 	
@@ -33,9 +33,9 @@ func _ready() -> void:
 	if not high_contrast_check.toggled.is_connected(_on_high_contrast_check_toggled):
 		high_contrast_check.toggled.connect(_on_high_contrast_check_toggled)
 	if not declutter_check.toggled.is_connected(_on_declutter_check_toggled):
-		declutter_check.toggled.is_connected(_on_declutter_check_toggled)
-	if not one_button_check.toggled.is_connected(_on_one_button_check_toggled):
-		one_button_check.toggled.connect(_on_one_button_check_toggled)
+		declutter_check.toggled.connect(_on_declutter_check_toggled)
+	if not auto_walk_check.toggled.is_connected(_on_auto_walk_check_toggled):
+		auto_walk_check.toggled.connect(_on_auto_walk_check_toggled)
 	if not speed_slider.value_changed.is_connected(_on_speed_slider_value_changed):
 		speed_slider.value_changed.connect(_on_speed_slider_value_changed)
 	if not start_button.pressed.is_connected(_on_start_button_pressed):
@@ -145,8 +145,8 @@ func _on_high_contrast_check_toggled(toggled_on : bool) -> void:
 func _on_declutter_check_toggled(toggled_on: bool) -> void:
 	AccessibilitySettings.declutter_mode = toggled_on
 
-func _on_one_button_check_toggled(toggled_on: bool) -> void:
-	AccessibilitySettings.one_button_mode = toggled_on		
+func _on_auto_walk_check_toggled(toggled_on: bool) -> void:
+	AccessibilitySettings.auto_walk = toggled_on		
 
 func _on_speed_slider_value_changed(value: float) -> void:
 	AccessibilitySettings.game_speed = value
