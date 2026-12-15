@@ -10,6 +10,7 @@ extends Node2D
 @onready var exit_button: Button = $ExitUI/CenterContainer/PanelContainer/VBoxContainer/ExitGame
 @onready var backdrop: ColorRect = $ExitUI/ColorRect
 @onready var center_container: CenterContainer = $ExitUI/CenterContainer
+@onready var shader_bg: ColorRect = $BackgroundLayer/ShaderBg
 
 var level_completed: bool = false
 
@@ -215,8 +216,34 @@ func _on_declutter_toggled(enabled: bool) -> void:
 		decorations_node.visible = not enabled
 		
 func _on_high_contrast_toggled(enabled: bool) -> void:
-	# Increase contrast on the maze tiles to improve visibility
-	if tile_map_layer: 
-		tile_map_layer.modulate = Color(1.35, 1.35, 1.35, 1.0) if enabled else Color(1.0, 1.0, 1.0, 1.0)
-
+	var mat := shader_bg.material as ShaderMaterial if shader_bg else null 
+	
+	if enabled: 
+		# Sharpen contrast of maze and player
+		if tile_map_layer: 
+			tile_map_layer.modulate = Color(1.15, 1.15, 1.5, 1.0)
+			if player:
+				player.modulate = Color.WHITE
+				if player.has_method("set_high_contrast"):
+					player.set_high_contrast(true)
+				
+				# Soften background to help distinguish maze and player
+				if mat != null:
+					mat.set_shader_parameter("bg_tint", Color(0.02, 0.02, 0.03, 1.0 ))
+					mat.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0, 0.05))
+					mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
+			else:
+				# Return to normal display 
+				if tile_map_layer:
+					tile_map_layer.modulate = Color.WHITE
+				if player: 
+					player.modulate = Color.WHITE
+				
+				if mat != null:
+					mat.set_shader_parameter("bg_tint", Color.html("002829"))
+					mat.set_shader_parameter("line_color", Color.html("2ec7f529"))
+					mat.set_shader_parameter("pulse_color", Color.html("61e0ff40"))
+						
+						
+		
 	

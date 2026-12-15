@@ -4,6 +4,7 @@ extends CharacterBody2D
 var move_direction: Vector2 = Vector2.RIGHT
 var _auto_walk_active: bool = false 
 var _last_dir: Vector2 = Vector2.ZERO
+var _high_contrast: bool = false
 
 @onready var visual: Node2D = get_node_or_null("Visual")
 
@@ -45,6 +46,20 @@ func _handle_movement() -> void:
 		move_direction = velocity.normalized()
 		if visual: 
 			visual.rotation = move_direction.angle()
+			
+func set_high_contrast(enabled: bool) -> void:
+	if _high_contrast == enabled:
+		return 
+	_high_contrast = enabled
+	queue_redraw()
+
+func _draw() -> void:
+	if not _high_contrast:
+		return
+	# Bright high-visibility disc and dark outline so the icon stands out
+	draw_circle(Vector2.ZERO, 15.0, Color(1.0, 0.92, 0.15, 0.95))
+	draw_arc(Vector2.ZERO, 16.0, 0.0, TAU, 32, Color(1.0, 0.04, 0.5, 1.0), 3.0)		
+	
 
 func reset_movement_state() -> void:
 	velocity = Vector2.ZERO
