@@ -8,7 +8,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ow34m"]
 shader = ExtResource("2_l72w3")
-shader_parameter/bg_tint = Color(9.024516e-08, 0.1555405, 0.1594384, 1)
+shader_parameter/bg_tint = Color(0, 0.15686275, 0.16078432, 1)
 shader_parameter/line_color = Color(0.009730149, 0.22977093, 0.29372865, 0.16078432)
 shader_parameter/pulse_color = Color(3.128499e-07, 0.26699388, 0.31955087, 0.2509804)
 shader_parameter/cell_size = 35.0
@@ -41,6 +41,15 @@ grow_vertical = 2
 script = ExtResource("1_yqorp")
 
 [node name="BackDrop" type="ColorRect" parent="." unique_id=1754944077]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.17859131, 0.57815343, 0.775492, 1)
+
+[node name="BackDrop2" type="ColorRect" parent="." unique_id=896098472]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

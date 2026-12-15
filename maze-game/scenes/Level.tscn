@@ -2,9 +2,19 @@
 
 [ext_resource type="Script" uid="uid://cqctpttnqkc3y" path="res://scripts/Level.gd" id="1_k5jlv"]
 [ext_resource type="PackedScene" uid="uid://c7s11eprfwcee" path="res://scenes/Player.tscn" id="1_uhqny"]
+[ext_resource type="Shader" uid="uid://hbxt31erm11h" path="res://scenes/Level.gdshader" id="2_dke22"]
 [ext_resource type="Texture2D" uid="uid://bqyfgiasvasgo" path="res://assets/tile_01_wall.png" id="4_qifjx"]
 [ext_resource type="Texture2D" uid="uid://cov3kcmu6d4fl" path="res://assets/tile_02_path.png" id="5_dke22"]
 [ext_resource type="Texture2D" uid="uid://bm83qt78o3twj" path="res://assets/tile_04_exit.png" id="5_qifjx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qifjx"]
+shader = ExtResource("2_dke22")
+shader_parameter/bg_tint = Color(0, 0.15686275, 0.16078432, 1)
+shader_parameter/line_color = Color(0.18, 0.78, 0.96, 0.16)
+shader_parameter/pulse_color = Color(0.38, 0.88, 1, 0.25)
+shader_parameter/cell_size = 35.0
+shader_parameter/line_thickness = 5.0
+shader_parameter/scroll_speed = 20.0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4qegb"]
 texture = ExtResource("4_qifjx")
@@ -31,6 +41,17 @@ sources/3 = SubResource("TileSetAtlasSource_dke22")
 
 [node name="Level" type="Node2D" unique_id=1007870017]
 script = ExtResource("1_k5jlv")
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="." unique_id=990625820]
+layer = -10
+
+[node name="ShaderBg" type="ColorRect" parent="BackgroundLayer" unique_id=240408236]
+material = SubResource("ShaderMaterial_qifjx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Player" parent="." unique_id=2092199155 instance=ExtResource("1_uhqny")]
 scale = Vector2(1.5, 1.5)
