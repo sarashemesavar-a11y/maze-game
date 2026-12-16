@@ -263,8 +263,9 @@ func _on_high_contrast_toggled(enabled: bool) -> void:
 				
 				# Soften background to help distinguish maze and player
 				if mat != null:
+					var declutter := AccessibilitySettings.declutter_mode
 					mat.set_shader_parameter("bg_tint", Color(0.02, 0.02, 0.03, 1.0 ))
-					mat.set_shader_parameter("scroll_speed", 14.0)
+					mat.set_shader_parameter("scroll_speed", 0.0 if declutter else 14.0)
 					mat.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0, 0.05))
 					mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
 	else:
