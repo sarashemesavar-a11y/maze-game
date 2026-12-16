@@ -19,8 +19,12 @@ var _intro_tween: Tween
 var _glide_tween: Tween
 var _menu_tween: Tween
 var _intro_finished := false
+var _default_panel_style: StyleBox
 
 func _ready() -> void:
+	# Save original panel style so High Contrast can restore it cleanly 
+	if panel_container:
+		_default_panel_style = panel_container.get_theme_stylebox("panel")
 	
 	# Initialize UI toggles with Accessibility settings
 	high_contrast_check.button_pressed = AccessibilitySettings.high_contrast
@@ -41,15 +45,23 @@ func _ready() -> void:
 	if not start_button.pressed.is_connected(_on_start_button_pressed):
 		start_button.pressed.connect(_on_start_button_pressed)
 	if not exit_button.pressed.is_connected(_on_exit_button_pressed):
-		exit_button.pressed.connect(_on_exit_button_pressed)	
-		
-	var reduce_motion := AccessibilitySettings.declutter_mode
-	_apply_motion_preference(reduce_motion)
+		exit_button.pressed.connect(_on_exit_button_pressed)
 	
-	if reduce_motion:
+	# Listen to global Accessibility signals for live homepage updates
+	if AccessibilitySettings.has_signal("high_contrast_toggled") and not AccessibilitySettings.high_contrast_toggled.is_connected(_on_high_contrast_setting_changed):
+		AccessibilitySettings.high_contrast_toggled.connect(_on_high_contrast_setting_changed)
+	if AccessibilitySettings.has_signal("declutter_toggled") and not AccessibilitySettings.declutter_toggled.is_connected(_on_declutter_setting_changed):
+		AccessibilitySettings.declutter_toggled.connect(_on_declutter_setting_changed)
+	
+	# Apply current accessibility styles immediately
+	_apply_menu_accessibility()
+	if AccessibilitySettings.declutter_mode:
 		_finish_intro_immediately()
-	else:
-		_play_title_intro()	
+	else: 
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_play_title_intro()
+				 		
 	
 func _play_title_intro() -> void: 
 	center_container.visible = false 
@@ -60,15 +72,11 @@ func _play_title_intro() -> void:
 	if _intro_finished or not is_inside_tree():
 		return 
 	
-	# Place title label at exact viewport center 
-	intro_title_label.top_level = true
+	# Keep intro_title_label inside CenterContainer so Fullscreen + expand stays solid
+	intro_title_label.top_level = false
 	intro_title_label.modulate.a = 1.0 
-	var vp_size := get_viewport_rect().size
-	var label_size := intro_title_label.get_combined_minimum_size()	
-	intro_title_label.size = label_size
-	intro_title_label.global_position = (vp_size - label_size) * 0.5
-	intro_title_label.pivot_offset = label_size * 0.5
-	intro_title_label.scale = Vector2(0.88, 0.88)
+	intro_title_label.pivot_offset = intro_title_label.size * 0.5
+	intro_title_label.scale = Vector2(0.92, 0.92)
 	
 	var t := create_tween()
 	if t == null:
@@ -79,26 +87,23 @@ func _play_title_intro() -> void:
 	
 	# 1. Display title "MAZE RUNNER" cleanly 
 	t.tween_property(intro_overlay, "modulate:a", 1.0, 0.45)
-	t.parallel().tween_property(intro_title_label, "scale", Vector2.ONE, 0.80)
+	t.parallel().tween_property(intro_title_label, "scale", Vector2.ONE, 0.70)
 	
 	# 2. Hold so the title lands
 	t.tween_interval(0.65)
 	
 	# 3. Glide "MAZE RUNNER" up while fading the overlay backdrop, then reveal the menu
 	t.tween_callback(_start_title_glide_up)
-	t.tween_interval(0.65)
+	t.tween_interval(0.45)
 	t.tween_callback(_transition_to_menu)
 	
 func _start_title_glide_up() -> void:
 	if _intro_finished or not is_inside_tree(): 
 		return
-		 
-	var start_pos := intro_title_label.global_position
-	intro_title_label.top_level = true 
-	intro_title_label.global_position = start_pos 
 	
+	var start_y := intro_title_label.position.y
 	_glide_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_glide_tween.tween_property(intro_title_label, "global_position:y", start_pos.y - 140.0, 0.45)
+	_glide_tween.tween_property(intro_title_label, "position:y", start_y - 110.0, 0.45)
 	_glide_tween.tween_property(intro_title_label, "modulate:a", 0.0, 0.4)
 	_glide_tween.tween_property(intro_overlay, "modulate:a", 0.0, 0.4)
 	
@@ -119,6 +124,11 @@ func _transition_to_menu() -> void:
 		 			
 func _finish_intro_immediately() -> void: 
 	_intro_finished = true
+	if _intro_tween and _intro_tween.is_valid():
+		_intro_tween.kill()
+	if _glide_tween and _glide_tween.is_valid():
+		_glide_tween.kill()
+			
 	intro_overlay.visible = false 
 	intro_title_label.top_level = false
 	intro_title_label.scale = Vector2.ONE
@@ -126,11 +136,13 @@ func _finish_intro_immediately() -> void:
 	
 	center_container.visible = true
 	_reset_menu_visibility()
-	start_button.grab_focus()
+	if start_button:
+		start_button.grab_focus()
 	
 func _reset_menu_visibility() -> void: 
 	if panel_container: 
-		panel_container.modulate.a = 1.0 
+		panel_container.modulate.a = 1.0
+		panel_container.self_modulate.a = 1.0 
 		panel_container.scale = Vector2.ONE
 	if vbox:
 		for child in vbox.get_children(): 
@@ -141,10 +153,99 @@ func _reset_menu_visibility() -> void:
 		
 func _on_high_contrast_check_toggled(toggled_on : bool) -> void:
 	AccessibilitySettings.high_contrast = toggled_on
+	_apply_menu_accessibility()
 	
 func _on_declutter_check_toggled(toggled_on: bool) -> void:
 	AccessibilitySettings.declutter_mode = toggled_on
+	_apply_menu_accessibility()
+	
+func _on_high_contrast_setting_changed(enabled: bool) -> void:
+	if high_contrast_check and high_contrast_check.button_pressed != enabled:
+		high_contrast_check.set_block_signals(true)
+		high_contrast_check.button_pressed = enabled
+		high_contrast_check.set_block_signals(false)
+	_apply_menu_accessibility()
 
+func _on_declutter_setting_changed(enabled: bool) -> void:
+	if declutter_check and declutter_check.button_pressed != enabled:
+		declutter_check.set_block_signals(true)
+		declutter_check.button_pressed = enabled
+		declutter_check.set_block_signals(false)
+	_apply_menu_accessibility()
+
+func _apply_menu_accessibility() -> void:
+	var hc := AccessibilitySettings.high_contrast
+	var dc := AccessibilitySettings.declutter_mode
+	
+	# 1. Background shader and visibility
+	if animated_bg: 
+		animated_bg.visible =  true
+		var bg_mat := animated_bg.material as ShaderMaterial 
+		if bg_mat != null:
+			if hc: 
+				bg_mat.set_shader_parameter("bg_tint", Color(0.02, 0.02, 0.03, 1.0))
+				bg_mat.set_shader_parameter("scroll_speed", 0.0 if dc else 14.0)
+				bg_mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
+				bg_mat.set_shader_parameter("line_color", Color(0.0, 0.0, 0.0, 0.0) if dc else Color(1.0, 1.0, 1.0, 0.05))
+			elif dc:
+				bg_mat.set_shader_parameter("bg_tint", Color.html("254952"))
+				bg_mat.set_shader_parameter("scroll_speed", 0.0)
+				bg_mat.set_shader_parameter("line_color", Color(0.0, 0.0, 0.0, 0.0))
+				bg_mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
+			else:
+				bg_mat.set_shader_parameter("bg_tint", Color.html("002829"))
+				bg_mat.set_shader_parameter("scroll_speed", 14.0)
+				bg_mat.set_shader_parameter("line_color", Color.html("2ec7f529"))
+				bg_mat.set_shader_parameter("pulse_color", Color.html("61e0ff40"))
+	
+	# 2. Panel style: original #0e4347 / #4cc9f0 by default, high-contrast override when hc is ON.
+	if panel_container: 
+		if hc: 
+			var hc_style := StyleBoxFlat.new()
+			hc_style.bg_color = Color(0.03, 0.03, 0.05, 0.96)
+			hc_style.border_color = Color(1.0, 0.92, 0.25, 1.0)
+			hc_style.set_border_width_all(3)
+			hc_style.set_corner_radius_all(10)
+			hc_style.set_content_margin_all(24)
+			panel_container.add_theme_stylebox_override("panel", hc_style)
+		else: 
+			if _default_panel_style is StyleBoxFlat: 
+				var base_style := _default_panel_style.duplicate() as StyleBoxFlat
+				base_style.bg_color = Color.html("0e4347")
+				base_style.border_color = Color.html("4cc9f0")
+				panel_container.add_theme_stylebox_override("panel", base_style)
+			else: 
+				panel_container.remove_theme_stylebox_override("panel")
+			panel_container.self_modulate = Color.WHITE
+	
+	# 3. Match Start/ Exit buttons to the panel
+	for btn in [start_button, exit_button]: 
+		if btn: 
+			var btn_style := StyleBoxFlat.new()
+			if hc: 
+				btn_style.bg_color = Color(0.08, 0.08, 0.12, 1.0)
+				btn_style.border_color = Color(1.0, 0.92, 0.25, 1.0)
+				btn_style.set_border_width_all(2)
+			
+			else:
+				btn_style.bg_color = Color.html("155b61")
+				btn_style.border_color = Color.html("4cc9f0")
+				btn_style.set_border_width_all(1)
+			btn_style.set_corner_radius_all(6)
+			btn.add_theme_stylebox_override("normal", btn_style)
+			
+			var hover_style := btn_style.duplicate() as StyleBoxFlat
+			hover_style.bg_color = Color.html("1d767e") if not hc else Color(0.16, 0.16, 0.22, 1.0)
+			btn.add_theme_stylebox_override("hover", hover_style)
+			btn.add_theme_stylebox_override("pressed", hover_style)
+			
+	# 4. Keep child modulate clean
+	var text_tint := Color(1.0, 1.0, 1.0, 1.0) if hc else Color.WHITE
+	if vbox: 
+		for child in vbox.get_children():
+			if child is CanvasItem: 
+				child.modulate = text_tint			
+				 
 func _on_auto_walk_check_toggled(toggled_on: bool) -> void:
 	AccessibilitySettings.auto_walk = toggled_on		
 

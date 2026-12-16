@@ -224,10 +224,10 @@ func _on_declutter_toggled(enabled: bool) -> void:
 		mat.set_shader_parameter("line_color", Color(0.0, 0.0, 0.0, 0.0))
 		mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
 		if not AccessibilitySettings.high_contrast:
-			mat.set_shader_parameter("bg_tint", Color.html("182629")) # Soft, muted slate-teal		
+			mat.set_shader_parameter("bg_tint", Color.html("254952")) # Soft, muted slate-teal		
 	
 	else: 
-		# Restore animated background only i High Contrast isn't keeping it dark
+		# Restore animated background only if High Contrast isn't keeping it dark
 		if AccessibilitySettings.high_contrast:
 			mat.set_shader_parameter("bg_tint", Color(0.02, 0.02, 0.03, 1.0 ))
 			mat.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0, 0.05))
@@ -257,7 +257,7 @@ func _on_high_contrast_toggled(enabled: bool) -> void:
 				# Soften background to help distinguish maze and player
 				if mat != null:
 					mat.set_shader_parameter("bg_tint", Color(0.02, 0.02, 0.03, 1.0 ))
-					mat.set_shader_parameter("scroll_speed", 0.0)
+					mat.set_shader_parameter("scroll_speed", 14.0)
 					mat.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0, 0.05))
 					mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
 			else:
