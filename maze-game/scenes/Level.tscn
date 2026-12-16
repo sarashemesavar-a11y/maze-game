@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bqyfgiasvasgo" path="res://assets/tile_01_wall.png" id="4_qifjx"]
 [ext_resource type="Texture2D" uid="uid://cov3kcmu6d4fl" path="res://assets/tile_02_path.png" id="5_dke22"]
 [ext_resource type="Texture2D" uid="uid://bm83qt78o3twj" path="res://assets/tile_04_exit.png" id="5_qifjx"]
+[ext_resource type="FontFile" uid="uid://bnhit24u8hb67" path="res://assets/fonts/NovaSquare-Regular.ttf" id="8_faw0r"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_qifjx"]
 shader = ExtResource("2_dke22")
@@ -71,13 +72,14 @@ text = "Generate Random Map"
 
 [node name="ExitUI" type="CanvasLayer" parent="." unique_id=1064691279]
 
-[node name="ColorRect" type="ColorRect" parent="ExitUI" unique_id=270667225]
+[node name="ColorRect" type="ColorRect" parent="ExitUI" unique_id=707165846]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0.004112944, 0.09805202, 0.99607843)
+color = Color(1, 1, 1, 0)
 
 [node name="CenterContainer" type="CenterContainer" parent="ExitUI" unique_id=206794963]
 anchors_preset = 15
@@ -94,21 +96,25 @@ layout_mode = 2
 
 [node name="MazeComplete" type="Label" parent="ExitUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=346731087]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("8_faw0r")
 theme_override_font_sizes/font_size = 28
 text = "Maze Complete!"
 horizontal_alignment = 1
 
 [node name="NewMaze" type="Button" parent="ExitUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=224404802]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("8_faw0r")
 theme_override_font_sizes/font_size = 18
 text = "New Maze"
 
 [node name="MainMenu" type="Button" parent="ExitUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=675475354]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("8_faw0r")
 theme_override_font_sizes/font_size = 18
 text = "Main Menu"
 
 [node name="ExitGame" type="Button" parent="ExitUI/CenterContainer/PanelContainer/VBoxContainer" unique_id=619070126]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("8_faw0r")
 theme_override_font_sizes/font_size = 18
 text = "Exit Game"
