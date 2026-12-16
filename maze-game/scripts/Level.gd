@@ -8,6 +8,7 @@ extends Node2D
 @onready var exit_ui: CanvasLayer = $ExitUI
 @onready var new_maze_button: Button = $ExitUI/CenterContainer/PanelContainer/VBoxContainer/NewMaze
 @onready var exit_button: Button = $ExitUI/CenterContainer/PanelContainer/VBoxContainer/ExitGame
+@onready var main_menu_button: Button = $ExitUI/CenterContainer/PanelContainer/VBoxContainer/MainMenu
 @onready var backdrop: ColorRect = $ExitUI/ColorRect
 @onready var center_container: CenterContainer = $ExitUI/CenterContainer
 @onready var shader_bg: ColorRect = $BackgroundLayer/ShaderBg
@@ -40,6 +41,8 @@ func _ready() -> void:
 	
 	# Connect completion menu actions
 	new_maze_button.pressed.connect(_on_new_maze_pressed)
+	if main_menu_button:
+		main_menu_button.pressed.connect(_on_main_menu_pressed)
 	exit_button.pressed.connect(_on_exit_pressed)
 	
 	# Initialize random seed so each run generates a unique maze
@@ -205,6 +208,10 @@ func _on_new_maze_pressed() -> void:
 	exit_ui.visible = false
 	build_new_maze()
 	player.set_physics_process(true) 
+
+# Navigate back to main page	
+func _on_main_menu_pressed() -> void: 
+	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")	
 	
 # Exit the application cleanly 
 func _on_exit_pressed() -> void: 
@@ -260,23 +267,23 @@ func _on_high_contrast_toggled(enabled: bool) -> void:
 					mat.set_shader_parameter("scroll_speed", 14.0)
 					mat.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0, 0.05))
 					mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
-			else:
-				# Return to normal display 
-				if tile_map_layer:
+	else:
+			# Return to normal display 
+			if tile_map_layer:
 					tile_map_layer.modulate = Color.WHITE
-				if player: 
+			if player: 
 					player.modulate = Color.WHITE
 					if player.has_method("set_high_contrast"):
 						player.set_high_contrast(false)
 				
-				if mat != null:
-					if AccessibilitySettings.declutter_mode:
+			if mat != null:
+				if AccessibilitySettings.declutter_mode:
 						# Return to declutter mode
-						mat.set_shader_parameter("bg_tint", Color.html("182629"))
+						mat.set_shader_parameter("bg_tint", Color.html("254952"))
 						mat.set_shader_parameter("line_color", Color(0.0, 0.0, 0.0, 0.0))
 						mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
 						mat.set_shader_parameter("scroll_speed", 0.0)
-					else:	
+				else:	
 						mat.set_shader_parameter("bg_tint", Color.html("002829"))
 						mat.set_shader_parameter("line_color", Color.html("2ec7f529"))
 						mat.set_shader_parameter("pulse_color", Color.html("61e0ff40"))
