@@ -72,11 +72,9 @@ func _play_title_intro() -> void:
 	if _intro_finished or not is_inside_tree():
 		return 
 	
-	# Keep intro_title_label inside CenterContainer so Fullscreen + expand stays solid
 	intro_title_label.top_level = false
-	intro_title_label.modulate.a = 1.0 
-	intro_title_label.pivot_offset = intro_title_label.size * 0.5
-	intro_title_label.scale = Vector2(0.92, 0.92)
+	intro_title_label.scale = Vector2.ONE
+	intro_title_label.modulate.a = 0.0 
 	
 	var t := create_tween()
 	if t == null:
@@ -85,14 +83,14 @@ func _play_title_intro() -> void:
 	t.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_intro_tween = t	
 	
-	# 1. Display title "MAZE RUNNER" cleanly 
-	t.tween_property(intro_overlay, "modulate:a", 1.0, 0.45)
-	t.parallel().tween_property(intro_title_label, "scale", Vector2.ONE, 0.70)
+	# 1. Display title "MAZE RUNNER" in center 
+	t.tween_property(intro_overlay, "modulate:a", 1.0, 0.60)
+	t.parallel().tween_property(intro_title_label, "modulate:a", 1.0, 0.65)
 	
 	# 2. Hold so the title lands
-	t.tween_interval(0.65)
+	t.tween_interval(0.7)
 	
-	# 3. Glide "MAZE RUNNER" up while fading the overlay backdrop, then reveal the menu
+	# 3. Glide "MAZE RUNNER" up via offsets while fading out
 	t.tween_callback(_start_title_glide_up)
 	t.tween_interval(0.45)
 	t.tween_callback(_transition_to_menu)
