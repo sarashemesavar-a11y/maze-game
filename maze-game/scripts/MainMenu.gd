@@ -1,5 +1,8 @@
 extends Control
 
+## Main page/menu controller handling title intro playback, accessibility controls, 
+## speed/auto-walk configuration, and scene transitions.
+
 @onready var high_contrast_check: CheckButton = $CenterContainer/PanelContainer/VBoxContainer/HighContrastCheck
 @onready var declutter_check: CheckButton = $CenterContainer/PanelContainer/VBoxContainer/DeclutterCheck
 @onready var auto_walk_check: CheckButton = $CenterContainer/PanelContainer/VBoxContainer/AutoWalkCheck
@@ -22,18 +25,18 @@ var _intro_finished := false
 var _default_panel_style: StyleBox
 
 func _ready() -> void:
-	# Save original panel style so High Contrast can restore it cleanly 
+	# Cache the initial panel style so High Contrast can restore it cleanly 
 	if panel_container:
 		_default_panel_style = panel_container.get_theme_stylebox("panel")
 	
-	# Initialize UI toggles with Accessibility settings
+	# Sync UI controls with current global accessibility state
 	high_contrast_check.button_pressed = AccessibilitySettings.high_contrast
 	declutter_check.button_pressed = AccessibilitySettings.declutter_mode
 	auto_walk_check.button_pressed = AccessibilitySettings.auto_walk
 	speed_slider.value = AccessibilitySettings.game_speed
 	_update_speed_label(AccessibilitySettings.game_speed)
 	
-	# Connect signals safely 
+	# Connect UI control signals without duplicating bindings
 	if not high_contrast_check.toggled.is_connected(_on_high_contrast_check_toggled):
 		high_contrast_check.toggled.connect(_on_high_contrast_check_toggled)
 	if not declutter_check.toggled.is_connected(_on_declutter_check_toggled):
@@ -47,17 +50,18 @@ func _ready() -> void:
 	if not exit_button.pressed.is_connected(_on_exit_button_pressed):
 		exit_button.pressed.connect(_on_exit_button_pressed)
 	
-	# Listen to global Accessibility signals for live homepage updates
+	# Listen for external updates to accessibility settings
 	if AccessibilitySettings.has_signal("high_contrast_toggled") and not AccessibilitySettings.high_contrast_toggled.is_connected(_on_high_contrast_setting_changed):
 		AccessibilitySettings.high_contrast_toggled.connect(_on_high_contrast_setting_changed)
 	if AccessibilitySettings.has_signal("declutter_toggled") and not AccessibilitySettings.declutter_toggled.is_connected(_on_declutter_setting_changed):
 		AccessibilitySettings.declutter_toggled.connect(_on_declutter_setting_changed)
 	
-	# Apply current accessibility styles immediately
+	# Apply active styles immediately, then either skip or play the intro
 	_apply_menu_accessibility()
 	if AccessibilitySettings.declutter_mode:
 		_finish_intro_immediately()
 	else: 
+		# Wait two frames so layout sizes settle before animating the title
 		await get_tree().process_frame
 		await get_tree().process_frame
 		_play_title_intro()
@@ -83,14 +87,14 @@ func _play_title_intro() -> void:
 	t.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_intro_tween = t	
 	
-	# 1. Display title "MAZE RUNNER" in center 
+	# 1. Fade in the centered title
 	t.tween_property(intro_overlay, "modulate:a", 1.0, 0.60)
 	t.parallel().tween_property(intro_title_label, "modulate:a", 1.0, 0.65)
 	
-	# 2. Hold so the title lands
+	# 2. Hold briefly so the title reads clearly
 	t.tween_interval(0.7)
 	
-	# 3. Glide "MAZE RUNNER" up via offsets while fading out
+	# 3. Glide the title upward while fading out, then reveal the menu
 	t.tween_callback(_start_title_glide_up)
 	t.tween_interval(0.45)
 	t.tween_callback(_transition_to_menu)
@@ -175,7 +179,7 @@ func _apply_menu_accessibility() -> void:
 	var hc := AccessibilitySettings.high_contrast
 	var dc := AccessibilitySettings.declutter_mode
 	
-	# 1. Background shader and visibility
+	# 1. Background shader and motion state
 	if animated_bg: 
 		animated_bg.visible =  true
 		var bg_mat := animated_bg.material as ShaderMaterial 
@@ -196,7 +200,7 @@ func _apply_menu_accessibility() -> void:
 				bg_mat.set_shader_parameter("line_color", Color.html("2ec7f529"))
 				bg_mat.set_shader_parameter("pulse_color", Color.html("61e0ff40"))
 	
-	# 2. Panel style: original #0e4347 / #4cc9f0 by default, high-contrast override when hc is ON.
+	# 2. Panel styling: default or high-contrast override
 	if panel_container: 
 		if hc: 
 			var hc_style := StyleBoxFlat.new()
@@ -216,7 +220,7 @@ func _apply_menu_accessibility() -> void:
 				panel_container.remove_theme_stylebox_override("panel")
 			panel_container.self_modulate = Color.WHITE
 	
-	# 3. Match Start/ Exit buttons to the panel
+	# 3. Match primary action buttons to the active contrast theme
 	for btn in [start_button, exit_button]: 
 		if btn: 
 			var btn_style := StyleBoxFlat.new()
@@ -237,7 +241,7 @@ func _apply_menu_accessibility() -> void:
 			btn.add_theme_stylebox_override("hover", hover_style)
 			btn.add_theme_stylebox_override("pressed", hover_style)
 			
-	# 4. Keep child modulate clean
+	# 4. Keep child modulate consistent across menu items
 	var text_tint := Color(1.0, 1.0, 1.0, 1.0) if hc else Color.WHITE
 	if vbox: 
 		for child in vbox.get_children():
@@ -271,7 +275,7 @@ func _play_entrance_animation() -> void:
 	if _menu_tween and _menu_tween.is_valid():
 		_menu_tween.kill()	
 	
-	# Keep panel container visible so items cascade cleanly from top to bottom
+	# Fade panel surface seperately from children so rows cascade from top to bottom
 	panel_container.modulate.a = 1.0
 	panel_container.self_modulate.a = 0.0
 	

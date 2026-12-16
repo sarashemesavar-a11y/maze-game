@@ -1,5 +1,8 @@
 extends Node2D
 
+## Manages procedural maze generation, player exit detection, completion popup,
+## and level-specific accessibility visuals.
+
 # Scene node references
 @onready var decorations_node: Node2D = $Decorations
 @onready var tile_map_layer: TileMapLayer = $TileMapLayer
@@ -15,7 +18,7 @@ extends Node2D
 
 var level_completed: bool = false
 
-# Maze grid dimensions with odd numbers to ensure walls surround outer edges
+# Maze grid dimensions with odd numbers to ensure walls surround outer edges.
 const ROWS: int = 25
 const COLS: int = 25
 
@@ -25,10 +28,10 @@ const PATH_SOURCE_ID: int = 2
 const EXIT_SOURCE_ID: int = 3
 const TILE_ATLAS_COORDS: Vector2i = Vector2i(0, 0)
 
-#  Pixel size for a single tile
+#  Pixel size for a single maze tile
 const TILE_SIZE: int = 32
 
-# 2D array representing maze layout (1: wall, 0: path)
+# 2D grid representing maze layout (1 = wall, 0 = path)
 var maze: Array = []
 var rng := RandomNumberGenerator.new()
 var exit_cell: Vector2i = Vector2i(COLS - 2, ROWS -2)
@@ -36,16 +39,16 @@ var overview_camera: Camera2D
 
 
 func _ready() -> void:
-	# Hide the completion menu until the player reaches the exit
+	# Hide the completion popup until the player reaches the exit
 	exit_ui.visible = false
 	
-	# Connect completion menu actions
+	# Connect completion popup button actions
 	new_maze_button.pressed.connect(_on_new_maze_pressed)
 	if main_menu_button:
 		main_menu_button.pressed.connect(_on_main_menu_pressed)
 	exit_button.pressed.connect(_on_exit_pressed)
 	
-	# Initialize random seed so each run generates a unique maze
+	# Seed the RNG so each run generates a unique maze
 	rng.randomize()
 	
 	# Set up overview camera
@@ -57,20 +60,20 @@ func _ready() -> void:
 	# Build and draw the initial maze, then position the player
 	build_new_maze()
 	
-	# Apply the accessibility setting already toggled in the main menu
+	# Apply the accessibility setting(s) already toggled in the main menu
 	_apply_initial_accessibility()
 	
 func _physics_process(_delta: float) -> void:
 	if level_completed or not player or not tile_map_layer:
 		return
 		
-	# Check whether the player has entered the exit tile 
+	# Check whether the player has stepped onto the exit tile 
 	var player_cell: Vector2i = tile_map_layer.local_to_map(tile_map_layer.to_local(player.global_position))
 	if player_cell == exit_cell:
 		_on_maze_completed()
 		
 				
-
+## Positions the overview camera framing the full maze.
 func _setup_overview_camera() -> void:
 	# Center camera over the full 25x25 maze and zoom out to fit
 	if not has_node("OverviewCamera"):
@@ -94,6 +97,7 @@ func _connect_signals() -> void:
 	if randomize_button and not randomize_button.pressed.is_connected(build_new_maze):
 		randomize_button.pressed.connect(build_new_maze)
 
+## Generates a new maze, draws it on the TileMapLayer, and resets the player position.
 func build_new_maze() -> void: 
 	reset_maze()
 	generate_maze()
@@ -117,15 +121,15 @@ func reset_maze() -> void:
 	
 			
 func generate_maze() -> void:
-	# Recursive backtracker to carve guaranteed solvable paths
+	# Recursive backtracker algorithm to carve guaranteed solvable paths
 	var stack: Array[Vector2i] = []
 	var start := Vector2i(1,1)
 	
-	# Mark starting cell as a path and push to stack
+	# Mark starting cell as walkable and push onto the stack
 	maze[start.y][start.x] = 0 
 	stack.append(start)
 	
-	# Step by two cells at a time so walls remain between corridors
+	# Step by two cells so walls stay intact between passages
 	var directions: Array[Vector2i] = [
 		Vector2i(0, -2), # Up 
 		Vector2i(2, 0), # Right 
@@ -137,7 +141,7 @@ func generate_maze() -> void:
 		var current: Vector2i = stack.back()
 		var neighbors: Array[Vector2i] = []
 		
-		# Find all unvisited neighbor-cells within maze bounds
+		# Collect unvisited neighbor-cells within maze bounds
 		for dir in directions: 
 			var nx: int = current.x + dir.x
 			var ny: int = current.y + dir.y
@@ -167,31 +171,30 @@ func _set_exit_near_bottom_right() -> void:
 	exit_cell = target	
 
 func render_maze() -> void: 
-	# Clear existing tiles and populate TileMapLayer based on the maze array
+	# Rebuild all maze tiles from the current 2D grid state 
 	tile_map_layer.clear()
 	for r in range(ROWS):
 		for c in range(COLS):
 			var source_id: int = WALL_SOURCE_ID if maze[r][c] == 1 else PATH_SOURCE_ID
 			tile_map_layer.set_cell(Vector2i(c, r), source_id, TILE_ATLAS_COORDS)
 		
-	# Draw the exit tile at the bottom-right 
+	# Place the exit tile at the bottom-right corner
 	tile_map_layer.set_cell(exit_cell, EXIT_SOURCE_ID, TILE_ATLAS_COORDS)	
 
 func _place_player_at_start() -> void: 
-	# Center the player inside the starting corridor cell (1, 1)
+	# Center the player in starting corridor cell (1, 1)
 	if player: 
 		player.position = Vector2(1.5 * TILE_SIZE, 1.5 * TILE_SIZE)
 		player.z_index = 2
 		if player.has_method("reset_movement_state"):
 			player.reset_movement_state()
 		
-# Pause player movement and display the completion overlay when reaching the exit
+# Pause player movement and display the completion popup 
 func _on_maze_completed() -> void:
 	level_completed = true
 	player.velocity = Vector2.ZERO
 	player.set_physics_process(false)
 	
-	# Start transparent, show layer, and fade in over 0.2 seconds
 	backdrop.modulate.a = 0.0
 	center_container.modulate.a = 0.0
 	exit_ui.visible = true
@@ -202,14 +205,14 @@ func _on_maze_completed() -> void:
 	tween.tween_property(center_container, "modulate:a", 1.0, 0.2)
 	new_maze_button.grab_focus()
 
-# Reset completion state and generate fresh maze 
+# Reset completion state and generate a new maze 
 func _on_new_maze_pressed() -> void:
 	level_completed = false 
 	exit_ui.visible = false
 	build_new_maze()
 	player.set_physics_process(true) 
 
-# Navigate back to main page	
+# Navigate back to the main page	
 func _on_main_menu_pressed() -> void: 
 	get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")	
 	
