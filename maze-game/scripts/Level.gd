@@ -211,9 +211,36 @@ func _on_exit_pressed() -> void:
 	get_tree().quit()
 	
 func _on_declutter_toggled(enabled: bool) -> void: 
-	# Hide non-essential visual props to reduce cognitive load/visual noise
-	if decorations_node: 
+	if decorations_node:
 		decorations_node.visible = not enabled
+	
+	var mat := shader_bg.material as ShaderMaterial if shader_bg else null 
+	if mat == null:
+		return 
+	
+	if enabled:
+		# Soft and still background (no grid lines, pulsing, or scrolling)
+		mat.set_shader_parameter("scroll_speed", 0.0)
+		mat.set_shader_parameter("line_color", Color(0.0, 0.0, 0.0, 0.0))
+		mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
+		if not AccessibilitySettings.high_contrast:
+			mat.set_shader_parameter("bg_tint", Color.html("182629")) # Soft, muted slate-teal		
+	
+	else: 
+		# Restore animated background only i High Contrast isn't keeping it dark
+		if AccessibilitySettings.high_contrast:
+			mat.set_shader_parameter("bg_tint", Color(0.02, 0.02, 0.03, 1.0 ))
+			mat.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0, 0.05))
+			mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
+			mat.set_shader_parameter("scroll_speed", 0.0)
+		
+		else: 
+			mat.set_shader_parameter("bg_tint", Color.html("002829"))
+			mat.set_shader_parameter("line_color", Color.html("2ec7f529"))
+			mat.set_shader_parameter("pulse_color", Color.html("61e0ff40"))	
+			mat.set_shader_parameter("scroll_speed", 14.0)
+					
+			
 		
 func _on_high_contrast_toggled(enabled: bool) -> void:
 	var mat := shader_bg.material as ShaderMaterial if shader_bg else null 
@@ -230,6 +257,7 @@ func _on_high_contrast_toggled(enabled: bool) -> void:
 				# Soften background to help distinguish maze and player
 				if mat != null:
 					mat.set_shader_parameter("bg_tint", Color(0.02, 0.02, 0.03, 1.0 ))
+					mat.set_shader_parameter("scroll_speed", 0.0)
 					mat.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0, 0.05))
 					mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
 			else:
@@ -238,11 +266,21 @@ func _on_high_contrast_toggled(enabled: bool) -> void:
 					tile_map_layer.modulate = Color.WHITE
 				if player: 
 					player.modulate = Color.WHITE
+					if player.has_method("set_high_contrast"):
+						player.set_high_contrast(false)
 				
 				if mat != null:
-					mat.set_shader_parameter("bg_tint", Color.html("002829"))
-					mat.set_shader_parameter("line_color", Color.html("2ec7f529"))
-					mat.set_shader_parameter("pulse_color", Color.html("61e0ff40"))
+					if AccessibilitySettings.declutter_mode:
+						# Return to declutter mode
+						mat.set_shader_parameter("bg_tint", Color.html("182629"))
+						mat.set_shader_parameter("line_color", Color(0.0, 0.0, 0.0, 0.0))
+						mat.set_shader_parameter("pulse_color", Color(0.0, 0.0, 0.0, 0.0))
+						mat.set_shader_parameter("scroll_speed", 0.0)
+					else:	
+						mat.set_shader_parameter("bg_tint", Color.html("002829"))
+						mat.set_shader_parameter("line_color", Color.html("2ec7f529"))
+						mat.set_shader_parameter("pulse_color", Color.html("61e0ff40"))
+						mat.set_shader_parameter("scroll_speed", 14.0)
 						
 						
 		

@@ -133,7 +133,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 theme_override_fonts/font = ExtResource("3_2wh52")
-text = "Movement Speed"
+text = " Movement Speed"
 
 [node name="SpeedValueLabel" type="Label" parent="CenterContainer/PanelContainer/VBoxContainer/HBoxContainer" unique_id=380244426]
 layout_mode = 2
