@@ -25,6 +25,7 @@ Press **F5** or click the **Play** button in the top-right corner to run the pro
 - **Move:** Arrow Keys
 - **Pause / Resume Auto-Walk (when enabled):** Space
 - **Menu & Popup Navigation:** Mouse
+- **Quit Game (Fullscreen):** `Alt + F4` (or via the Main Menu)
 
 ## Credits
 - **Developer:** Sara Taghypour/sarashemesavar-a11y
